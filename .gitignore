@@ -1,0 +1,12 @@
+# System, IDE and Workspace Cache
+.gemini/
+.idea/
+.vscode/
+.gitattributes
+*.log
+
+# Windows specific
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

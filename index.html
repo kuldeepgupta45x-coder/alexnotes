@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlexNotes - AI-Powered Notes & Tasks Workspace</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-glass-dark">
+    <div class="app-container">
+        <!-- NAVIGATION SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i data-lucide="sparkles" class="logo-icon glow-purple"></i>
+                    <span class="logo-text">AlexNotes</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" data-target="notes-view">
+                    <i data-lucide="file-text"></i>
+                    <span>Notes</span>
+                </a>
+                <a href="#" class="menu-item" data-target="tasks-view">
+                    <i data-lucide="check-square"></i>
+                    <span>Task Planner</span>
+                    <span class="task-badge" id="pending-tasks-badge">0</span>
+                </a>
+                <a href="#" class="menu-item" data-target="settings-view">
+                    <i data-lucide="settings"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="ai-status">
+                    <div class="status-indicator online" id="ai-status-indicator"></div>
+                    <span id="ai-status-text">AI Offline Parser</span>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar">AN</div>
+                    <div class="user-info">
+                        <span class="user-name">Guest User</span>
+                        <span class="user-role">Workspace Owner</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT WORKSPACE -->
+        <main class="main-workspace">
+            
+            <!-- NOTES VIEW -->
+            <section id="notes-view" class="view-panel active">
+                <header class="view-header">
+                    <div class="header-left">
+                        <h1>My Notes</h1>
+                        <p class="subtitle">Capture your thoughts, ideas, and logs</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="notes-search" placeholder="Search notes...">
+                        </div>
+                        <select id="notes-filter-tag" class="styled-select">
+                            <option value="">All Tags</option>
+                        </select>
+                        <button class="btn btn-primary" id="btn-new-note">
+                            <i data-lucide="plus"></i>
+                            <span>New Note</span>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="notes-grid" id="notes-grid">
+                    <!-- Dynamic Notes Loaded Here -->
+                    <div class="empty-state" id="notes-empty-state">
+                        <i data-lucide="file-edit" class="empty-icon"></i>
+                        <h3>No notes yet</h3>
+                        <p>Write your first note or ask the AI Chatbot to create one for you!</p>
+                        <button class="btn btn-secondary btn-sm" id="btn-empty-note">Create Note</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TASKS VIEW -->
+            <section id="tasks-view" class="view-panel">
+                <header class="view-header">
+                    <div class="header-left">
+                        <h1>Task Planner</h1>
+                        <p class="subtitle">Organize and schedule your work across day, week, and month</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="btn-quick-task">
+                            <i data-lucide="plus-circle"></i>
+                            <span>Add Task</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Task Timeframe Filters -->
+                <div class="timeframe-selector">
+                    <button class="timeframe-btn active" data-timeframe="day">
+                        <i data-lucide="calendar-days"></i>
+                        <span>Today / Day</span>
+                    </button>
+                    <button class="timeframe-btn" data-timeframe="week">
+                        <i data-lucide="calendar-range"></i>
+                        <span>This Week</span>
+                    </button>
+                    <button class="timeframe-btn" data-timeframe="month">
+                        <i data-lucide="calendar"></i>
+                        <span>This Month</span>
+                    </button>
+                </div>
+
+                <!-- Task Kanban/List Layout -->
+                <div class="tasks-board">
+                    <!-- TODO COLUMN -->
+                    <div class="tasks-column" id="col-todo">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="indicator todo"></span>
+                                <h3>To Do</h3>
+                            </div>
+                            <span class="column-count" id="count-todo">0</span>
+                        </div>
+                        <div class="column-content" id="tasks-todo-list">
+                            <!-- Dynamic Tasks Loaded Here -->
+                        </div>
+                    </div>
+
+                    <!-- IN PROGRESS COLUMN -->
+                    <div class="tasks-column" id="col-progress">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="indicator progress"></span>
+                                <h3>In Progress</h3>
+                            </div>
+                            <span class="column-count" id="count-progress">0</span>
+                        </div>
+                        <div class="column-content" id="tasks-progress-list">
+                            <!-- Dynamic Tasks Loaded Here -->
+                        </div>
+                    </div>
+
+                    <!-- COMPLETED COLUMN -->
+                    <div class="tasks-column" id="col-completed">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="indicator completed"></span>
+                                <h3>Completed</h3>
+                            </div>
+                            <span class="column-count" id="count-completed">0</span>
+                        </div>
+                        <div class="column-content" id="tasks-completed-list">
+                            <!-- Dynamic Tasks Loaded Here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SETTINGS VIEW -->
+            <section id="settings-view" class="view-panel">
+                <header class="view-header">
+                    <div class="header-left">
+                        <h1>Settings</h1>
+                        <p class="subtitle">Customize AlexNotes workspace and AI integration</p>
+                    </div>
+                </header>
+
+                <div class="settings-grid">
+                    <!-- Theme Settings Card -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <i data-lucide="palette"></i>
+                            <h3>Visual Themes</h3>
+                        </div>
+                        <p class="card-desc">Choose the aesthetic that fits your workflow.</p>
+                        <div class="theme-options">
+                            <div class="theme-swatch active" data-theme="theme-glass-dark" title="Glassmorphic Dark">
+                                <div class="swatch-preview theme-glass-dark-preview"></div>
+                                <span>Glass Dark</span>
+                            </div>
+                            <div class="theme-swatch" data-theme="theme-deep-space" title="Deep Space Black">
+                                <div class="swatch-preview theme-deep-space-preview"></div>
+                                <span>Deep Space</span>
+                            </div>
+                            <div class="theme-swatch" data-theme="theme-neon-cyber" title="Cyberpunk Neon">
+                                <div class="swatch-preview theme-neon-cyber-preview"></div>
+                                <span>Cyber Neon</span>
+                            </div>
+                            <div class="theme-swatch" data-theme="theme-elegant-light" title="Elegant Light">
+                                <div class="swatch-preview theme-elegant-light-preview"></div>
+                                <span>Elegant Light</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Chatbot Integration Card -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <i data-lucide="brain-circuit"></i>
+                            <h3>Gemini AI Configuration</h3>
+                        </div>
+                        <p class="card-desc">Power the chatbot with your Gemini API Key for deep natural language understanding.</p>
+                        <div class="form-group">
+                            <label for="gemini-api-key">Gemini API Key</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="gemini-api-key" placeholder="Enter API Key (AIzaSy...)">
+                                <button type="button" class="btn-toggle-password" id="toggle-key-visibility">
+                                    <i data-lucide="eye"></i>
+                                </button>
+                            </div>
+                            <small class="helper-text">Your API key is stored securely in your browser's local storage and is never uploaded anywhere.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="gemini-model">Preferred Model</label>
+                            <select id="gemini-model" class="styled-select w-full">
+                                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Fast, Recommended)</option>
+                                <option value="gemini-1.5-pro">Gemini 1.5 Pro (Extremely Intelligent)</option>
+                            </select>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="fallback-parser-checkbox" checked>
+                            <label for="fallback-parser-checkbox">Fallback to Offline Regex Parser if API Key fails or is empty</label>
+                        </div>
+                        <div class="settings-actions">
+                            <button class="btn btn-secondary" id="btn-test-ai">Test Connection</button>
+                            <button class="btn btn-primary" id="btn-save-ai">Save AI Config</button>
+                        </div>
+                        <div id="ai-test-result" class="test-result-indicator"></div>
+                    </div>
+
+                    <!-- Workspace Data Management Card -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <i data-lucide="database"></i>
+                            <h3>Data Management</h3>
+                        </div>
+                        <p class="card-desc">Backup your notes and tasks or start fresh.</p>
+                        <div class="data-buttons">
+                            <button class="btn btn-secondary w-full" id="btn-export-data">
+                                <i data-lucide="download"></i> Export Data (JSON)
+                            </button>
+                            <label class="btn btn-secondary w-full file-upload-label" id="btn-import-label">
+                                <i data-lucide="upload"></i> Import Data (JSON)
+                                <input type="file" id="import-data-file" accept=".json" style="display: none;">
+                            </label>
+                            <button class="btn btn-danger w-full" id="btn-wipe-data">
+                                <i data-lucide="trash-2"></i> Wipe All Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- RIGHT PANEL: COLLAPSIBLE AI CHATBOT -->
+        <aside class="chatbot-panel collapsed" id="chatbot-drawer">
+            <button class="chatbot-toggle-btn" id="btn-toggle-chatbot" title="Toggle AI Assistant">
+                <i data-lucide="chevron-left" id="toggle-arrow"></i>
+                <div class="btn-bubble-contents">
+                    <i data-lucide="message-square" class="chat-bubble-icon"></i>
+                    <span class="chat-badge-pulse" id="chat-notification-pulse" style="display:none;"></span>
+                </div>
+            </button>
+
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div class="chat-ai-info">
+                        <div class="ai-avatar">
+                            <i data-lucide="bot"></i>
+                        </div>
+                        <div>
+                            <h4>Alex Assistant</h4>
+                            <span class="subtitle">Online &bull; Task Auto-Scheduler</span>
+                        </div>
+                    </div>
+                    <button class="btn-icon" id="btn-clear-chat" title="Clear Chat History">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                </div>
+
+                <div class="chat-messages" id="chat-messages-box">
+                    <!-- Dynamic Messages -->
+                    <div class="message system-msg">
+                        <div class="msg-bubble">
+                            <p>Hi! I'm your Alex Assistant. Tell me what's on your mind. I can automatically add tasks to your planner for the <strong>day, week, or month</strong>, and also create notes!</p>
+                            <div class="suggestions">
+                                <button class="suggest-btn" data-text="Add a task to read documentation for this week">"Add task to read docs this week"</button>
+                                <button class="suggest-btn" data-text="Create a note about my brainstorming session with project title ideas">"Create note: Brainstorming title ideas"</button>
+                                <button class="suggest-btn" data-text="I need to do laundry today at 7pm with high priority">"Laundry today 7pm high priority"</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-wrapper">
+                    <textarea id="chat-input" placeholder="Type a message or ask me to schedule something..." rows="1"></textarea>
+                    <button class="btn btn-primary btn-icon" id="btn-send-chat" disabled>
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MODAL: ADD/EDIT NOTE -->
+    <div class="modal-overlay" id="note-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="note-modal-title">Create Note</h3>
+                <button class="btn-icon modal-close" id="btn-close-note-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="note-title-input">Title</label>
+                    <input type="text" id="note-title-input" placeholder="Uncaptioned Thoughts">
+                </div>
+                <div class="form-group">
+                    <label for="note-content-input">Content</label>
+                    <textarea id="note-content-input" placeholder="Write something amazing..." rows="10"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="note-tags-input">Tags (comma separated)</label>
+                        <input type="text" id="note-tags-input" placeholder="work, ideas, personal">
+                    </div>
+                    <div class="form-group">
+                        <label for="note-color-input">Accent Color</label>
+                        <div class="color-picker">
+                            <button class="color-btn active" data-color="accent-default" style="background: var(--text-muted);"></button>
+                            <button class="color-btn" data-color="accent-blue" style="background: var(--neon-blue);"></button>
+                            <button class="color-btn" data-color="accent-purple" style="background: var(--neon-purple);"></button>
+                            <button class="color-btn" data-color="accent-pink" style="background: var(--neon-pink);"></button>
+                            <button class="color-btn" data-color="accent-green" style="background: var(--neon-green);"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-note-modal">Cancel</button>
+                <button class="btn btn-primary" id="btn-save-note-modal">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: QUICK ADD/EDIT TASK -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="task-modal-title">Add Planner Task</h3>
+                <button class="btn-icon modal-close" id="btn-close-task-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="task-desc-input">Task Description</label>
+                    <input type="text" id="task-desc-input" placeholder="What needs to be done?">
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="task-timeframe-input">Timeframe Scope</label>
+                        <select id="task-timeframe-input" class="styled-select w-full">
+                            <option value="day">Day (Today)</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="task-priority-input">Priority</label>
+                        <select id="task-priority-input" class="styled-select w-full">
+                            <option value="low">Low Priority</option>
+                            <option value="medium" selected>Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="task-due-input">Due Date / Detail (optional)</label>
+                        <input type="text" id="task-due-input" placeholder="e.g. By Friday, 5 PM, or Oct 10">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="task-status-input">Status</label>
+                        <select id="task-status-input" class="styled-select w-full">
+                            <option value="todo">To Do</option>
+                            <option value="progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-task-modal">Cancel</button>
+                <button class="btn btn-primary" id="btn-save-task-modal">Save Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APPS SCRIPTS -->
+    <script src="ai.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Initialize lucide icons on load
+        lucide.createIcons();
+    </script>
+</body>
+</html>
